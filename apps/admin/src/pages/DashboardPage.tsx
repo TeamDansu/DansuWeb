@@ -5,6 +5,7 @@ import type { BrowserProfileContext } from "../auth/AdminAccessGate";
 import { MANAGE_COMMENTS, hasActionPrivilege } from "../adminPermissions";
 import { getAdminRefreshVersion } from "../adminRefresh";
 import { fetchChartsets } from "../chartsetApi";
+import { fetchTopPlayers, formatLeaderboardScore } from "../chartLeaderboardApi";
 import { fetchComments } from "../commentsApi";
 import { fetchActionLogs } from "../actionLogsApi";
 import { formatLogTime } from "../adminLogsApi";
@@ -84,6 +85,33 @@ function Timestamp({ value }: { value: string }) {
   return <time dateTime={value} title={formatLogTime(value)}>{formatRelativeTime(value)}</time>;
 }
 
+function UserRankings({ version, canViewUsers }: { version: number; canViewUsers: boolean }) {
+  const { data, failed } = useDashboardQuery(fetchTopPlayers, version);
+  return <section className="dashboard-ranks" aria-label="Global SR rankings">
+    <header><h2>User rankings</h2><span>Global SR · Top 5</span></header>
+    {failed ? <p role="alert">Unable to load user rankings.</p>
+      : !data ? <p role="status">Loading rankings...</p>
+      : !data.items.length ? <p>No ranked players yet.</p>
+      : <ol>{data.items.map(player => {
+        const name = player.username || `User #${player.user_id}`;
+        return <li key={player.user_id}>
+          <span className="dashboard-ranks__position" data-rank={player.rank}>#{player.rank}</span>
+          <span className="chart-leaderboard__avatar" aria-hidden="true">
+            {name.charAt(0)}
+            {player.avatar_url && <img src={player.avatar_url} alt="" loading="lazy"
+              onError={event => { event.currentTarget.style.display = "none"; }} />}
+          </span>
+          <div className="dashboard-ranks__player">
+            <strong title={name}>{canViewUsers && player.username
+              ? <Link to={`/users/${player.user_id}`}>{name}</Link> : name}</strong>
+            {player.country_code && <small>{player.country_code}</small>}
+          </div>
+          <span className="dashboard-ranks__score">{formatLeaderboardScore(player.sr_total, 2)} SR</span>
+        </li>;
+      })}</ol>}
+  </section>;
+}
+
 export default function DashboardPage() {
   const { refresh, profile, profileError } = useOutletContext<AdminPageContext & Pick<BrowserProfileContext, "profile" | "profileError">>();
   const canViewUsers = hasActionPrivilege(profile, 1);
@@ -99,9 +127,6 @@ export default function DashboardPage() {
   const activity = useDashboardQuery(canViewLogs ? loadActivity : null, getAdminRefreshVersion(refresh, "action-logs"));
 
   if (!profile) return <p role="status">{profileError ? "Unable to load dashboard permissions." : "Loading dashboard..."}</p>;
-  if (!canViewUsers && !canViewCharts && !canViewComments && !canViewLogs) {
-    return <p className="admin-users__message">No dashboard data is available with your current permissions.</p>;
-  }
 
   return <div className="admin-dashboard">
     {(canViewUsers || canViewCharts) && <div className="dashboard-metrics">
@@ -120,7 +145,8 @@ export default function DashboardPage() {
         <span>{chart.artist || "Unknown artist"}</span>
       </Link>}
     </Recent>}
-    {(canViewComments || canViewLogs) && <div className="dashboard-feeds">
+    <div className="dashboard-feeds">
+      <UserRankings version={getAdminRefreshVersion(refresh, "user-ranks")} canViewUsers={canViewUsers} />
       {canViewComments && <Recent title="Recent comments" to="/comments" result={comments}>
         {comment => <>
           <div><strong>{comment.username || "Deleted user"}</strong>
@@ -137,6 +163,6 @@ export default function DashboardPage() {
           <span>{log.actor_username || "Unknown"}{log.target_username && ` → ${log.target_username}`}</span>
         </>}
       </Recent>}
-    </div>}
+    </div>
   </div>;
 }
