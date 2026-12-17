@@ -20,7 +20,7 @@ type ChartsetTarget = ChartsetSummary;
 
 const chartsetStatusTransitions: Record<ChartsetStatus, readonly ChartsetStatus[]> = {
   published: [],
-  pending: ["published", "approved"],
+  pending: [],
   approved: ["pending", "ranked"],
   ranked: ["approved"],
 };
@@ -280,7 +280,8 @@ export default function UserActions({ profile, state, setState, onUpdated }: {
     };
     try {
       const restoring = chartset.is_removed;
-      const endpoint = isStatusTab ? `/${targetStatus}` : restoring ? "/restore" : "";
+      const statusAction = targetStatus === "approved" ? "unrank" : targetStatus;
+      const endpoint = isStatusTab ? `/${statusAction}` : restoring ? "/restore" : "";
       const response = await fetch(`/api/v1/admin/chartsets/${chartset.id}${endpoint}`, {
         method: isStatusTab || restoring ? "POST" : "DELETE",
         credentials: "same-origin",
