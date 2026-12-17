@@ -4,6 +4,7 @@ import AdminAccessGate, { type BrowserProfileContext } from "./auth/AdminAccessG
 import ProfileMenu from "./ProfileMenu";
 import ChartsetsPage from "./pages/ChartsetsPage";
 import ChartsetDetailPage from "./pages/ChartsetDetailPage";
+import CommentsPage from "./pages/CommentsPage";
 import DashboardPage from "./pages/DashboardPage";
 import UserDetailPage from "./pages/UserDetailPage";
 import UsersPage from "./pages/UsersPage";
@@ -18,6 +19,7 @@ const navigation = [
   { to: "/", label: "DASHBOARD", title: "DASHBOARD", end: true },
   { to: "/users", label: "USERS", title: "USER MANAGEMENT" },
   { to: "/chartsets", label: "CHARTSETS", title: "CHARTSET MANAGEMENT" },
+  { to: "/comments", label: "COMMENTS", title: "COMMENT MANAGEMENT" },
   { to: "/logs", label: "ADMIN LOGS", title: "ADMIN LOGS" },
 ];
 
@@ -121,6 +123,7 @@ export default function App() {
           <Route path="users/:userId" element={<UserDetailPage />} />
           <Route path="chartsets" element={<ChartsetsPage />} />
           <Route path="chartsets/:chartsetId" element={<ChartsetDetailPage />} />
+          <Route path="comments" element={<CommentsPage />} />
           <Route path="logs" element={<AdminLogsPage />} />
           <Route path="action-logs" element={<Navigate to="/logs" replace />} />
           <Route path="access-logs" element={<Navigate to="/logs?tab=access" replace />} />

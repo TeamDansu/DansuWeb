@@ -9,6 +9,7 @@ import UserProfile, { type UserProfileData } from "../UserProfile";
 import { fetchUserProfile } from "../userApi";
 import { fetchChartsetDetail } from "../chartsetApi";
 import ChartLeaderboard from "../ChartLeaderboard";
+import CommentsPage from "./CommentsPage";
 import { supportsChartLeaderboard } from "../chartLeaderboardApi";
 import { toChartsetSummary } from "../chartsetSummary";
 import AdminButton from "../AdminButton";
@@ -53,6 +54,7 @@ export default function ChartsetDetailPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [chartset, setChartset] = useState<ChartsetDetail | null>(null);
   const [loading, setLoading] = useState(true);
+  const [showComments, setShowComments] = useState(false);
   const [error, setError] = useState<ReactNode>(null);
   const [failedCoverUrl, setFailedCoverUrl] = useState<string | null>(null);
   const [owner, setOwner] = useState<UserProfileData | null>(null);
@@ -223,6 +225,11 @@ export default function ChartsetDetailPage() {
       {chart && <ChartLeaderboard key={chart.id} chartId={chart.id}
         available={supportsChartLeaderboard(current.status, current.is_removed)}
         removed={current.is_removed} chartsetId={current.id} refresh={refresh} />}
+      <details className="admin-chartset-detail__section admin-comments-panel"
+        open={showComments} onToggle={event => setShowComments(event.currentTarget.open)}>
+        <summary>Comments</summary>
+        {showComments && <CommentsPage key={current.id} chartsetId={current.id} />}
+      </details>
       {!chart ? <p className="admin-user-detail__message">No charts in this chartset.</p> : <section className="admin-chartset-detail__section" aria-label="Selected chart information">
         <h3>CHART INFORMATION</h3>
         <InfoList items={[
