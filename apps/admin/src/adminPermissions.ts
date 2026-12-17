@@ -1,5 +1,6 @@
 export type ActionTab = "users" | "chartsets" | "status" | "access";
 export type ActionPermissions = { privileges: number };
+export const MANAGE_COMMENTS = 1 << 6;
 
 export class PermissionError extends Error {
   required: number | "super";

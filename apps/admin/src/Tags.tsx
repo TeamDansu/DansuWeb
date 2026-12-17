@@ -1,5 +1,5 @@
 import type { ChartsetStatus, ChartsetSummary } from "./chartTypes";
-import { PermissionError } from "./adminPermissions";
+import { MANAGE_COMMENTS, PermissionError } from "./adminPermissions";
 
 type AccessFlag = { bit: number; label: string; color: string };
 
@@ -18,6 +18,7 @@ const privileges: AccessFlag[] = [
   { bit: 1 << 3, label: "MANAGE CHARTSETS", color: "#ecd181" },
   { bit: 1 << 4, label: "VIEW ADMIN LOGS", color: "#9de4b8" },
   { bit: 1 << 5, label: "EDIT PRIVILEGES", color: "#ffa774" },
+  { bit: MANAGE_COMMENTS, label: "MANAGE COMMENTS", color: "#80d4fa" },
 ];
 
 const statuses: Record<ChartsetStatus, { color: string; fill: string }> = {
@@ -48,6 +49,7 @@ const actionTags: Record<string, { label: string; color: string }> = {
   chartset_uploaded: { label: "CHARTSET UPLOADED", color: "#7cb9ff" },
   chartset_deleted: { label: "CHARTSET DELETED", color: "#ff8f94" },
   chartset_restored: { label: "CHARTSET RESTORED", color: "#9de4b8" },
+  comment_deleted: { label: "COMMENT DELETED", color: "#ff8f94" },
 };
 
 function Tag({ label, color, fill, compact = false, className = "", title, onClick, pressed, disabled }: {
