@@ -19,9 +19,9 @@ export type CommentPage = { items: AdminComment[]; page: number; has_more: boole
 
 export async function fetchComments(
   chartsetId: number | undefined, page: number, status: CommentStatus | "all",
-  search: CommentSearch | null, signal: AbortSignal,
+  search: CommentSearch | null, signal: AbortSignal, limit = 20,
 ): Promise<CommentPage> {
-  const params = new URLSearchParams({ page: String(page), limit: "20" });
+  const params = new URLSearchParams({ page: String(page), limit: String(limit) });
   if (status !== "all") params.set("status", status);
   if (search) params.set(search.field, search.value);
   const path = chartsetId === undefined ? "comments" : `chartsets/${chartsetId}/comments`;

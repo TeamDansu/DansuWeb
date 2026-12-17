@@ -1,5 +1,18 @@
-import type { ChartsetDetail } from "./chartTypes";
+import type { ChartsetDetail, ChartsetSummary } from "./chartTypes";
 import { readPermissionError } from "./adminPermissions.ts";
+
+export type ChartsetListResponse = {
+  items: ChartsetSummary[];
+  page: number;
+  total: number;
+  total_pages: number;
+};
+
+export async function fetchChartsets(params: URLSearchParams, signal: AbortSignal): Promise<ChartsetListResponse> {
+  const response = await fetch(`/api/v1/admin/chartsets?${params}`, { credentials: "same-origin", signal });
+  if (!response.ok) throw await readPermissionError(response, `Unable to load chartsets (${response.status}).`, 4);
+  return response.json();
+}
 
 export async function fetchChartsetDetail(chartsetId: string | number, signal: AbortSignal): Promise<ChartsetDetail> {
   const response = await fetch(`/api/v1/admin/chartsets/${chartsetId}`, {

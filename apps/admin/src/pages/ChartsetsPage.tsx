@@ -1,23 +1,14 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
-import { useOutletContext } from "react-router";
+import { useOutletContext, useSearchParams } from "react-router";
 import type { AdminPageContext } from "../adminContext";
 import { getAdminRefreshVersion } from "../adminRefresh";
-import type { ChartsetStatus, ChartsetSummary } from "../chartTypes";
+import { fetchChartsets, type ChartsetListResponse } from "../chartsetApi";
 import ChartsetCard from "../ChartsetCard";
 import Pagination from "../Pagination";
-import { readPermissionError } from "../adminPermissions";
 import { formatPermissionError } from "../Tags";
 
 type SearchField = "q" | "chartset_id" | "chartset_uuid" | "owner_id";
 type SortOption = "id:asc" | "id:desc" | "created_at:asc" | "created_at:desc" | "updated_at:asc" | "updated_at:desc";
-type RemovedFilter = "all" | "false" | "true";
-
-type ChartsetListResponse = {
-  items: ChartsetSummary[];
-  page: number;
-  total: number;
-  total_pages: number;
-};
 
 export default function ChartsetsPage() {
   const { refresh } = useOutletContext<AdminPageContext>();
@@ -27,8 +18,9 @@ export default function ChartsetsPage() {
   const [searchText, setSearchText] = useState("");
   const [appliedSearch, setAppliedSearch] = useState<{ field: SearchField; value: string } | null>(null);
   const [sortOption, setSortOption] = useState<SortOption>("created_at:desc");
-  const [status, setStatus] = useState<ChartsetStatus | "all">("all");
-  const [removed, setRemoved] = useState<RemovedFilter>("all");
+  const [filters, setFilters] = useSearchParams();
+  const status = ["published", "pending", "approved", "ranked"].find(value => value === filters.get("status")) ?? "all";
+  const removed = ["true", "false"].find(value => value === filters.get("is_removed")) ?? "all";
   const [result, setResult] = useState<ChartsetListResponse | null>(null);
   const [error, setError] = useState<ReactNode>(null);
   const [loading, setLoading] = useState(true);
@@ -45,13 +37,7 @@ export default function ChartsetsPage() {
         if (status !== "all") params.set("status", status);
         if (removed !== "all") params.set("is_removed", removed);
         if (appliedSearch) params.set(appliedSearch.field, appliedSearch.value);
-        const response = await fetch(`/api/v1/admin/chartsets?${params}`, {
-          credentials: "same-origin", signal: controller.signal,
-        });
-        if (!response.ok) {
-          throw await readPermissionError(response, `Unable to load chartsets (${response.status}).`, 4);
-        }
-        const data = await response.json() as ChartsetListResponse;
+        const data = await fetchChartsets(params, controller.signal);
         if (controller.signal.aborted) return;
         if (page > Math.max(data.total_pages, 1)) {
           setPage(Math.max(data.total_pages, 1));
@@ -71,6 +57,14 @@ export default function ChartsetsPage() {
     return () => controller.abort();
   }, [page, appliedSearch, sortOption, status, removed, refreshVersion]);
 
+  function setFilter(key: string, value: string) {
+    const next = new URLSearchParams(filters);
+    if (value === "all") next.delete(key);
+    else next.set(key, value);
+    setFilters(next, { replace: true });
+    setPage(1);
+  }
+
   function submitSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const value = searchText.trim();
@@ -85,7 +79,7 @@ export default function ChartsetsPage() {
       <div className="admin-users__heading">
         <div className="admin-users__heading-actions">
           <select className="admin-users__status-filter" aria-label="Filter chartsets by status" value={status}
-            onChange={event => { setStatus(event.target.value as ChartsetStatus | "all"); setPage(1); }}>
+            onChange={event => setFilter("status", event.target.value)}>
             <option value="all">ALL STATUSES</option>
             <option value="pending">PENDING</option>
             <option value="approved">APPROVED</option>
@@ -93,7 +87,7 @@ export default function ChartsetsPage() {
             <option value="published">PUBLISHED</option>
           </select>
           <select className="admin-users__status-filter" aria-label="Filter chartsets by removal status" value={removed}
-            onChange={event => { setRemoved(event.target.value as RemovedFilter); setPage(1); }}>
+            onChange={event => setFilter("is_removed", event.target.value)}>
             <option value="all">ALL CHARTSETS</option>
             <option value="false">AVAILABLE</option>
             <option value="true">REMOVED</option>
