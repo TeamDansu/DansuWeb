@@ -71,6 +71,19 @@ async function fetchLeaderboardJson<T>(url: string, signal: AbortSignal): Promis
   return response.json() as Promise<T>;
 }
 
+type SRLeaderboardEntry = {
+  rank: number;
+  user_id: number;
+  username: string | null;
+  avatar_url: string | null;
+  country_code: string | null;
+  sr_total: string;
+};
+
+export function fetchTopPlayers(signal: AbortSignal) {
+  return fetchLeaderboardJson<{ items: SRLeaderboardEntry[] }>("/api/v1/leaderboards/sr?limit=5", signal);
+}
+
 export function fetchChartLeaderboard(chartId: number, page: number, signal: AbortSignal) {
   return fetchLeaderboardJson<ChartLeaderboardPage>(
     `/api/v1/leaderboards/charts/${chartId}?page=${page}&limit=${CHART_LEADERBOARD_PAGE_SIZE}`, signal,

@@ -45,7 +45,7 @@ export function applyAdminUpdate(current: AdminRefreshState, change: AdminUpdate
 }
 
 export function getAdminRefreshVersion(refresh: AdminRefreshState,
-  scope: "user-list" | "chartset-list" | "action-logs" | "user-detail" | "user-profile" | "chartset-detail" | "chart-leaderboard",
+  scope: "user-list" | "user-ranks" | "chartset-list" | "action-logs" | "user-detail" | "user-profile" | "chartset-detail" | "chart-leaderboard",
   id?: string | number | null): number {
   const specific = refresh.versions[id == null ? scope : `${scope}:${id}`] ?? 0;
   if (scope === "user-detail") return Math.max(specific, refresh.versions["user-ranks"] ?? 0);

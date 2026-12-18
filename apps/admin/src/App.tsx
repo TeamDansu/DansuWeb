@@ -80,7 +80,7 @@ function AdminLayout({ actions, setActions, pageContext, onAdminUpdated }: {
         <main className="admin-main" aria-busy={checkingAccess}>
           {checkingAccess ? (
             <p className="admin-users__message" role="status">Checking access...</p>
-          ) : <Outlet context={pageContext} />}
+          ) : <Outlet context={{ ...pageContext, profile, profileError }} />}
         </main>
         <div hidden={checkingAccess}>
           <UserActions profile={profile} state={actions} setState={setActions} onUpdated={change => {

@@ -24,9 +24,9 @@ export type ActionLogPage = {
 };
 
 export function fetchActionLogs(page: number, sortOption: ActionLogSort,
-  search: { field: ActionLogSearchField; value: string } | null, signal: AbortSignal) {
+  search: { field: ActionLogSearchField; value: string } | null, signal: AbortSignal, limit = 20) {
   const [sort, order] = sortOption.split(":");
-  const params = new URLSearchParams({ page: String(page), limit: "20", sort, order });
+  const params = new URLSearchParams({ page: String(page), limit: String(limit), sort, order });
   if (search) params.set(search.field, search.value);
   return fetchAdminLogJson<ActionLogPage>(`/api/v1/admin/action-logs?${params}`, signal, "action");
 }
